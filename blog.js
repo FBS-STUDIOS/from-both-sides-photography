@@ -10,22 +10,51 @@
   const dims = p => p.width && p.height ? ` width="${p.width}" height="${p.height}"` : '';
   const load = async f => { try { return await (await fetch(f + '?t=' + Date.now())).json(); } catch (e) { return []; } };
 
-  // Couleurs : mêmes clés que js/themes.js dans l'app FBS Studio
+  // Couleurs et polices : mêmes listes que js/themes.js dans l'app FBS Studio
   const THEMES = {
-    logo:     { ink: '#0d0d0b', paper: '#f3f0e9', line: '#ddd6c9', muted: '#6f6a62' },
-    encre:    { ink: '#1c2b3f', paper: '#eef0f2', line: '#d9dee4', muted: '#5f6b78' },
-    olive:    { ink: '#2e3a22', paper: '#f0efe4', line: '#dddcc9', muted: '#676b58' },
-    bordeaux: { ink: '#4b1621', paper: '#f5eeea', line: '#e6d7d0', muted: '#7a6460' },
-    terre:    { ink: '#3d2a1c', paper: '#f1e7d8', line: '#e1d2bc', muted: '#7a6a58' },
-    ardoise:  { ink: '#2b2f33', paper: '#e9eaea', line: '#d5d7d8', muted: '#676c70' }
+    logo: ['#0d0d0b', '#f3f0e9'], encre: ['#1c2b3f', '#eef0f2'], olive: ['#2e3a22', '#f0efe4'], bordeaux: ['#4b1621', '#f5eeea'],
+    terre: ['#3d2a1c', '#f1e7d8'], ardoise: ['#2b2f33', '#e9eaea'], foret: ['#1f3d2b', '#edf2ec'], ocean: ['#0f4c5c', '#ecf3f3'],
+    ciel: ['#2b4c7e', '#eef3f9'], lavande: ['#4b3f72', '#f1eff7'], prune: ['#4a2545', '#f4eef3'], rose: ['#8c3b55', '#f9eef1'],
+    rouille: ['#8a3b1d', '#f6eee6'], moutarde: ['#6e5300', '#f7f1de'], sauge: ['#465a4b', '#eef1ec'], corail: ['#a33b2f', '#fbefeb']
   };
+  const FONTS = {
+    georgia: ['Georgia', 'serif'], system: ['-apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto', 'sans-serif'],
+    playfair: ["'Playfair Display'", 'serif'], cormorant: ["'Cormorant Garamond'", 'serif'], dmserif: ["'DM Serif Display'", 'serif'],
+    lora: ["'Lora'", 'serif'], ebgaramond: ["'EB Garamond'", 'serif'], baskerville: ["'Libre Baskerville'", 'serif'],
+    inter: ["'Inter'", 'sans-serif'], montserrat: ["'Montserrat'", 'sans-serif'], spacegrotesk: ["'Space Grotesk'", 'sans-serif'], bebas: ["'Bebas Neue'", 'sans-serif']
+  };
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
   const [rawPosts, rawSeries, rawSite] = await Promise.all([load('posts.json'), load('series.json'), load('site.json')]);
   const site = rawSite && !Array.isArray(rawSite) ? rawSite : {};
-  const theme = THEMES[site.theme];
-  if (theme) {
-    const st = document.documentElement.style;
-    for (const k of ['ink', 'paper', 'line', 'muted']) st.setProperty('--' + k, theme[k]);
-    document.querySelector('meta[name="theme-color"]').content = theme.paper;
+  const custom = /^custom:(#[0-9a-f]{6})$/i.exec(site.theme || '');
+  const pair = custom ? [custom[1], mix(custom[1], '#ffffff', 0.93)] : THEMES[site.theme];
+  if (pair) {
+    const [ink, paper] = pair, st = document.documentElement.style;
+    st.setProperty('--ink', ink); st.setProperty('--paper', paper);
+    st.setProperty('--line', mix(paper, ink, 0.13)); st.setProperty('--muted', mix(ink, paper, 0.42));
+    document.querySelector('meta[name="theme-color"]').content = paper;
+    // le logo prend la couleur : le noir devient la couleur forte, le blanc le fond
+    const recolor = img => {
+      const go = () => {
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height), p = d.data, A = hex(ink), B = hex(paper);
+        for (let i = 0; i < p.length; i += 4) { const t = (0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]) / 255; for (let k = 0; k < 3; k++) p[i + k] = A[k] + (B[k] - A[k]) * t; }
+        x.putImageData(d, 0, 0); img.src = c.toDataURL('image/png');
+      };
+      img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
+    };
+    document.querySelectorAll('img.logo').forEach(recolor);
+  }
+  const f = site.fonts || {};
+  for (const role of ['title', 'sub', 'body']) {
+    const k = f[role], font = FONTS[k];
+    if (!font) continue;
+    if (!['georgia', 'system'].includes(k) && !document.getElementById('font-' + k)) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fonts/' + k + '.css'; l.id = 'font-' + k; document.head.appendChild(l);
+    }
+    document.documentElement.style.setProperty('--f-' + role, font.join(', '));
   }
   if (site.tagline) $('tagline').innerHTML = esc(site.tagline).replace(/\n/g, '<br>');
   if (site.about) { $('about').innerHTML = paras(site.about); $('about').hidden = false; }
