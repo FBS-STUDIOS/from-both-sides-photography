@@ -91,6 +91,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .v-next { right: 4px; top: 50%; transform: translateY(-50%); }
 
 .foot { max-width: 1180px; margin: 80px auto 0; padding: 26px 22px 48px; border-top: 2px solid var(--ink); font: italic 16px var(--f-sub); display: flex; gap: 12px; align-items: center; }
+.foot-text { flex: 1; }
+.share { background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0 0 1px; color: inherit; font: 14px var(--sans); cursor: pointer; }
+.st-head .share { margin: 0 0 26px; }
 .diag { width: 22px; height: 22px; background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
 
 @media (max-width: 760px) {

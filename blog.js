@@ -47,6 +47,35 @@
     };
     document.querySelectorAll('img.logo').forEach(recolor);
   }
+  // ---------- Statistiques (GoatCounter, sans cookies) ----------
+  // Le code GoatCounter est choisi dans l'app (site.json). « ?nostats » : ce navigateur n'est plus compté.
+  if (/[?&]nostats\b/.test(location.search)) { try { localStorage.setItem('skipgc', 't'); } catch (e) {} }
+  const gc = site.stats && /^[a-z0-9-]{2,50}$/.test(site.stats.goatcounter || '') ? site.stats.goatcounter : null;
+  let gcReady = null;
+  if (gc) {
+    gcReady = new Promise(res => {
+      const sc = document.createElement('script');
+      sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+      sc.dataset.goatcounter = `https://${gc}.goatcounter.com/count`;
+      sc.dataset.goatcounterSettings = '{"no_onload": true}';
+      sc.onload = () => res(window.goatcounter); sc.onerror = () => res(null);
+      document.head.appendChild(sc);
+    });
+  }
+  const track = opts => gcReady && gcReady.then(g => { if (g && g.count) g.count(opts); });
+  // une page = l'accueil, une série ou un texte (pas les ancres #photos, #series…)
+  const countView = () => track({ path: location.pathname + (/^#(serie|texte)=/.test(location.hash) ? location.hash : ''), title: document.title });
+  // Partage du lien : menu Partager du téléphone, sinon copie du lien ; chaque partage est compté
+  async function share(btn, title) {
+    const url = location.href.replace(/[?&]nostats\b/, ''), label = btn.textContent;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; setTimeout(() => (btn.textContent = label), 1800); }
+      track({ path: 'partage', title, event: true });
+    } catch (e) { /* partage annulé */ }
+  }
+  document.querySelector('.foot .share').onclick = e => share(e.currentTarget, 'From Both Sides Photography');
+
   const f = site.fonts || {};
   for (const role of ['title', 'sub', 'body']) {
     const k = f[role], font = FONTS[k];
@@ -127,6 +156,7 @@
         <div class="s-count">${s.shots.length} photo${s.shots.length > 1 ? 's' : ''}</div>
         <h1>${esc(s.name)}</h1>
         ${s.story ? `<div class="st-text">${paras(s.story)}</div>` : ''}
+        <button class="share">Share this series</button>
       </header>
       ${s.shots.map((p, k) => `<figure class="frame">
         <button data-k="${k}" aria-label="View full screen"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}></button>
@@ -134,6 +164,7 @@
       </figure>`).join('')}
       <nav class="nav"><span>${prev ? `<a href="#serie=${prev.id}">← ${esc(prev.name)}</a>` : ''}</span><span>${next ? `<a href="#serie=${next.id}">${esc(next.name)} →</a>` : ''}</span></nav>`;
     $('story').querySelectorAll('.frame button').forEach(b => b.onclick = () => openViewer(s.shots, +b.dataset.k));
+    $('story').querySelector('.share').onclick = e => share(e.currentTarget, s.name);
     document.title = `${s.name} · From Both Sides Photography`;
   }
 
@@ -148,9 +179,11 @@
         <div class="s-count">${esc(day(t.date))}</div>
         ${t.title ? `<h1>${esc(t.title)}</h1>` : ''}
         <div class="st-text long">${paras(t.body)}</div>
+        <button class="share">Share this text</button>
       </header>
       <nav class="nav"><span>${older ? `<a href="#texte=${esc(older.id)}">← ${esc(older.title || day(older.date))}</a>` : ''}</span><span>${newer ? `<a href="#texte=${esc(newer.id)}">${esc(newer.title || day(newer.date))} →</a>` : ''}</span></nav>`;
     document.title = `${t.title || 'Words'} · From Both Sides Photography`;
+    $('story').querySelector('.share').onclick = e => share(e.currentTarget, t.title || 'Words');
   }
 
   // ---------- Plein écran ----------
@@ -201,6 +234,7 @@
     }
   }
   renderHome();
-  addEventListener('hashchange', route);
+  addEventListener('hashchange', () => { route(); if (/^#(serie|texte)=/.test(location.hash) || !location.hash) countView(); });
   route();
+  countView();
 })();
