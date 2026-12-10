@@ -25,6 +25,7 @@ h2 { font: 400 12px var(--sans); letter-spacing: 0.24em; text-transform: upperca
 
 main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .tagline { border-top: 2px solid var(--ink); margin: 0; padding: 26px 0 0; font: italic clamp(20px, 3vw, 28px)/1.4 var(--serif); }
+.intro { margin: 18px 0 0; max-width: 34em; font: 18px/1.65 var(--serif); color: #3a3833; }
 .block { padding: 56px 0 0; scroll-margin-top: 12px; }
 
 /* Séries : une grande image et le début du récit */
