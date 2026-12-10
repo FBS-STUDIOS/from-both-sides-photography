@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>From Both Sides Photography — Journal de progression</title>
-<meta name="description" content="Le journal de progression de K, photographe : sorties, avant/après, retouches et leçons apprises.">
+<title>From Both Sides Photography</title>
+<meta name="description" content="I shoot what's felt, not just seen. Between light and shadow, silence and motion.">
 <meta property="og:title" content="From Both Sides Photography">
-<meta property="og:description" content="Le journal de progression de K : sorties, avant/après, retouches et leçons apprises.">
+<meta property="og:description" content="I shoot what's felt, not just seen. Between light and shadow, silence and motion.">
 <meta property="og:image" content="og.png">
 <meta name="theme-color" content="#f3f0e9">
 <link rel="icon" href="logo.png">
@@ -16,54 +16,44 @@
 <body>
 <header class="masthead">
   <a href="#" class="brand">
-    <img src="logo.png" alt="Logo K1" class="logo">
+    <img src="logo.png" alt="K1" class="logo">
     <span>
       <span class="title">From Both Sides</span>
-      <span class="kicker">Photography · journal de progression</span>
+      <span class="by">Photography · by K</span>
     </span>
   </a>
   <nav class="menu">
-    <a href="#progression">Progression</a>
-    <a href="#sorties">Sorties</a>
-    <a href="#lecons">Leçons</a>
-    <a class="ig" href="https://www.instagram.com/fbsk1.visuals/" rel="noopener">Instagram ↗</a>
+    <a href="#series">Series</a>
+    <a href="#photos">Photos</a>
+    <a href="https://www.instagram.com/fbsk1.visuals/" rel="noopener">Instagram ↗</a>
   </nav>
 </header>
 
 <main>
   <div id="home">
-    <section class="intro">
-      <p>Instagram montre les photos finies. Ici, tout le reste : ce que je voulais faire, ce que la photo est devenue, comment je l'ai retouchée, et ce que j'en ai appris.</p>
+    <p class="tagline">I shoot what's felt, not just seen.<br>Between light and shadow, silence and motion.</p>
+    <section id="series" class="block">
+      <h2>Series</h2>
+      <div id="series-list" class="series-list"></div>
     </section>
-
-    <section id="progression" class="block">
-      <h2>Progression</h2>
-      <div id="tiles" class="tiles"></div>
-      <figure class="chart-wrap">
-        <figcaption id="chart-title" class="chart-title">Note technique de chaque photo publiée, sur 10</figcaption>
-        <div id="chart" class="chart"></div>
-        <div id="tip" class="tip" hidden></div>
-        <p class="chart-note">Note mesurée par l'analyse hors ligne de FBS Studio : elle juge la technique (exposition, contraste, couleur, netteté, lignes, composition), pas l'émotion.</p>
-        <details class="table-view"><summary>Voir les valeurs</summary><div id="chart-table"></div></details>
-      </figure>
-      <div id="criteria" class="criteria"></div>
+    <section id="photos" class="block">
+      <h2>Photos</h2>
+      <div id="wall" class="wall"></div>
     </section>
-
-    <section id="sorties" class="block">
-      <h2>Sorties</h2>
-      <div id="outings" class="outings"></div>
-    </section>
-
-    <section id="lecons" class="block">
-      <h2>Leçons</h2>
-      <ol id="lessons" class="lessons"></ol>
-    </section>
-
-    <p id="empty" class="empty" hidden>Première sortie bientôt.</p>
+    <p id="empty" class="empty" hidden>First photos coming soon.</p>
   </div>
-
-  <article id="outing" hidden></article>
+  <article id="story" hidden></article>
 </main>
+
+<div id="viewer" class="viewer" hidden>
+  <button class="v-close" aria-label="Close">×</button>
+  <button class="v-prev" aria-label="Previous">‹</button>
+  <figure>
+    <img id="v-img" alt="">
+    <figcaption id="v-cap"></figcaption>
+  </figure>
+  <button class="v-next" aria-label="Next">›</button>
+</div>
 
 <footer class="foot">
   <span class="diag" aria-hidden="true"></span>
