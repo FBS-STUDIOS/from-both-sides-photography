@@ -10,7 +10,27 @@
   const dims = p => p.width && p.height ? ` width="${p.width}" height="${p.height}"` : '';
   const load = async f => { try { return await (await fetch(f + '?t=' + Date.now())).json(); } catch (e) { return []; } };
 
-  const [rawPosts, rawSeries] = await Promise.all([load('posts.json'), load('series.json')]);
+  // Couleurs : mêmes clés que js/themes.js dans l'app FBS Studio
+  const THEMES = {
+    logo:     { ink: '#0d0d0b', paper: '#f3f0e9', line: '#ddd6c9', muted: '#6f6a62' },
+    encre:    { ink: '#1c2b3f', paper: '#eef0f2', line: '#d9dee4', muted: '#5f6b78' },
+    olive:    { ink: '#2e3a22', paper: '#f0efe4', line: '#dddcc9', muted: '#676b58' },
+    bordeaux: { ink: '#4b1621', paper: '#f5eeea', line: '#e6d7d0', muted: '#7a6460' },
+    terre:    { ink: '#3d2a1c', paper: '#f1e7d8', line: '#e1d2bc', muted: '#7a6a58' },
+    ardoise:  { ink: '#2b2f33', paper: '#e9eaea', line: '#d5d7d8', muted: '#676c70' }
+  };
+  const [rawPosts, rawSeries, rawSite] = await Promise.all([load('posts.json'), load('series.json'), load('site.json')]);
+  const site = rawSite && !Array.isArray(rawSite) ? rawSite : {};
+  const theme = THEMES[site.theme];
+  if (theme) {
+    const st = document.documentElement.style;
+    for (const k of ['ink', 'paper', 'line', 'muted']) st.setProperty('--' + k, theme[k]);
+    document.querySelector('meta[name="theme-color"]').content = theme.paper;
+  }
+  if (site.tagline) $('tagline').innerHTML = esc(site.tagline).replace(/\n/g, '<br>');
+  if (site.about) { $('about').innerHTML = paras(site.about); $('about').hidden = false; }
+  const texts = (Array.isArray(site.texts) ? site.texts : []).filter(t => t && t.body).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const day = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   const posts = rawPosts.filter(p => p && p.image).sort((a, b) => (b.date || '').localeCompare(a.date || '')); // récentes d'abord
   const info = Object.fromEntries((Array.isArray(rawSeries) ? rawSeries : []).map(s => [s.name, s]));
 
@@ -25,7 +45,13 @@
 
   // ---------- Accueil ----------
   function renderHome() {
-    $('empty').hidden = posts.length > 0;
+    $('empty').hidden = posts.length > 0 || texts.length > 0;
+    $('words').hidden = $('menu-words').hidden = !texts.length;
+    $('words-list').innerHTML = texts.map(t => {
+      const first = t.body.split(/\n{2,}/)[0].trim(), more = t.body.length > first.length || first.length > 320;
+      const shown = first.length > 320 ? first.slice(0, 300).replace(/\s+\S*$/, '') + '…' : first;
+      return `<a class="word" href="#texte=${esc(t.id)}"><div class="w-date">${esc(day(t.date))}</div>${t.title ? `<div class="w-title">${esc(t.title)}</div>` : ''}<p>${esc(shown)}</p>${more ? '<span class="s-more">Read</span>' : ''}</a>`;
+    }).join('');
     $('photos').hidden = !posts.length;
     $('series').hidden = !series.length;
     $('series-list').innerHTML = series.map(s => {
@@ -62,6 +88,22 @@
       <nav class="nav"><span>${prev ? `<a href="#serie=${prev.id}">← ${esc(prev.name)}</a>` : ''}</span><span>${next ? `<a href="#serie=${next.id}">${esc(next.name)} →</a>` : ''}</span></nav>`;
     $('story').querySelectorAll('.frame button').forEach(b => b.onclick = () => openViewer(s.shots, +b.dataset.k));
     document.title = `${s.name} · From Both Sides Photography`;
+  }
+
+  // ---------- Un texte libre ----------
+  function renderText(id) {
+    const i = texts.findIndex(t => t.id === id);
+    if (i < 0) { location.hash = ''; return; }
+    const t = texts[i], newer = texts[i - 1], older = texts[i + 1];
+    $('story').innerHTML = `
+      <a class="back" href="#words">← All words</a>
+      <header class="st-head">
+        <div class="s-count">${esc(day(t.date))}</div>
+        ${t.title ? `<h1>${esc(t.title)}</h1>` : ''}
+        <div class="st-text long">${paras(t.body)}</div>
+      </header>
+      <nav class="nav"><span>${older ? `<a href="#texte=${esc(older.id)}">← ${esc(older.title || day(older.date))}</a>` : ''}</span><span>${newer ? `<a href="#texte=${esc(newer.id)}">${esc(newer.title || day(newer.date))} →</a>` : ''}</span></nav>`;
+    document.title = `${t.title || 'Words'} · From Both Sides Photography`;
   }
 
   // ---------- Plein écran ----------
@@ -101,10 +143,10 @@
 
   // ---------- Navigation ----------
   function route() {
-    const m = location.hash.match(/^#serie=(.+)$/);
+    const m = location.hash.match(/^#(serie|texte)=(.+)$/);
     if (!viewer.hidden) closeViewer();
     $('home').hidden = !!m; $('story').hidden = !m;
-    if (m) { renderStory(decodeURIComponent(m[1])); window.scrollTo(0, 0); }
+    if (m) { (m[1] === 'serie' ? renderStory : renderText)(decodeURIComponent(m[2])); window.scrollTo(0, 0); }
     else {
       document.title = 'From Both Sides Photography';
       const t = location.hash && document.querySelector(location.hash.replace(/[^#\w-]/g, ''));
