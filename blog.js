@@ -72,17 +72,35 @@
     return { name, id: slug(name), shots, story: meta.story || '', cover: shots.find(s => s.id === meta.cover) || shots[0], last: shots.reduce((m, s) => s.date > m ? s.date : m, '') };
   }).sort((a, b) => b.last.localeCompare(a.last));
 
+  // Organisation choisie dans l'app : ordre des séries, des photos et des parties de l'accueil
+  const lo = site.layout || {};
+  const sOrder = Array.isArray(lo.seriesOrder) ? lo.seriesOrder : [];
+  const rank = n => { const i = sOrder.indexOf(n); return i < 0 ? 1e9 : i; };
+  series.sort((a, b) => rank(a.name) - rank(b.name)); // tri stable : les séries non classées gardent l'ordre récent
+  let wallPosts = posts;
+  if (lo.photoOrder === 'oldest') wallPosts = posts.slice().reverse();
+  else if (lo.photoOrder === 'series') wallPosts = [...series.flatMap(x => x.shots), ...posts.filter(p => !p.series)];
+  const shown = {};
+  (Array.isArray(lo.sections) ? lo.sections : []).forEach(x => { shown[x.id] = x.show !== false; });
+  const ids = [...(lo.sections || []).map(x => x.id), 'series', 'words', 'photos'].filter((v, i, a) => ['series', 'words', 'photos'].includes(v) && a.indexOf(v) === i);
+  for (const id of ids) {
+    $('home').insertBefore($(id), $('empty'));
+    const link = document.querySelector(`.menu a[href="#${id}"]`); if (link) link.parentNode.insertBefore(link, document.querySelector('.menu a[href^="https"]'));
+  }
+  const on = id => shown[id] !== false;
+
   // ---------- Accueil ----------
   function renderHome() {
     $('empty').hidden = posts.length > 0 || texts.length > 0;
-    $('words').hidden = $('menu-words').hidden = !texts.length;
+    $('words').hidden = $('menu-words').hidden = !texts.length || !on('words');
     $('words-list').innerHTML = texts.map(t => {
       const first = t.body.split(/\n{2,}/)[0].trim(), more = t.body.length > first.length || first.length > 320;
       const shown = first.length > 320 ? first.slice(0, 300).replace(/\s+\S*$/, '') + '…' : first;
       return `<a class="word" href="#texte=${esc(t.id)}"><div class="w-date">${esc(day(t.date))}</div>${t.title ? `<div class="w-title">${esc(t.title)}</div>` : ''}<p>${esc(shown)}</p>${more ? '<span class="s-more">Read</span>' : ''}</a>`;
     }).join('');
-    $('photos').hidden = !posts.length;
-    $('series').hidden = !series.length;
+    $('photos').hidden = !posts.length || !on('photos');
+    $('series').hidden = !series.length || !on('series');
+    for (const id of ['series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
     $('series-list').innerHTML = series.map(s => {
       const first = (s.story.split(/\n{2,}/)[0] || '').trim();
       return `<a class="serie" href="#serie=${s.id}">
@@ -94,8 +112,8 @@
           <span class="s-more">See the series</span>
         </div></a>`;
     }).join('');
-    $('wall').innerHTML = posts.map((p, i) => `<button class="tile" data-i="${i}"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}>${p.title ? `<span>${esc(p.title)}</span>` : ''}</button>`).join('');
-    $('wall').querySelectorAll('.tile').forEach(t => t.onclick = () => openViewer(posts, +t.dataset.i));
+    $('wall').innerHTML = wallPosts.map((p, i) => `<button class="tile" data-i="${i}"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}>${p.title ? `<span>${esc(p.title)}</span>` : ''}</button>`).join('');
+    $('wall').querySelectorAll('.tile').forEach(t => t.onclick = () => openViewer(wallPosts, +t.dataset.i));
   }
 
   // ---------- Une série : le récit, puis les photos une à une ----------
