@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>From Both Sides by K</title>
-<meta name="description" content="I shoot what's felt, not just seen. Between light and shadow, silence and motion.">
-<meta property="og:title" content="From Both Sides by K">
-<meta property="og:description" content="I shoot what's felt, not just seen. Between light and shadow, silence and motion.">
+<title>From Both Sides Photography — Journal de progression</title>
+<meta name="description" content="Le journal de progression de K, photographe : sorties, avant/après, retouches et leçons apprises.">
+<meta property="og:title" content="From Both Sides Photography">
+<meta property="og:description" content="Le journal de progression de K : sorties, avant/après, retouches et leçons apprises.">
 <meta property="og:image" content="og.png">
 <meta name="theme-color" content="#f3f0e9">
 <link rel="icon" href="logo.png">
@@ -16,23 +16,53 @@
 <body>
 <header class="masthead">
   <a href="#" class="brand">
-    <img src="logo.png" alt="" class="logo">
+    <img src="logo.png" alt="Logo K1" class="logo">
     <span>
       <span class="title">From Both Sides</span>
-      <span class="by">by K</span>
+      <span class="kicker">Photography · journal de progression</span>
     </span>
   </a>
-  <p class="tagline">I shoot what's felt, not just seen.<br>Between light and shadow, silence and motion.</p>
-  <a class="ig" href="https://www.instagram.com/fbsk1.visuals/" rel="noopener">@fbsk1.visuals</a>
+  <nav class="menu">
+    <a href="#progression">Progression</a>
+    <a href="#sorties">Sorties</a>
+    <a href="#lecons">Leçons</a>
+    <a class="ig" href="https://www.instagram.com/fbsk1.visuals/" rel="noopener">Instagram ↗</a>
+  </nav>
 </header>
 
 <main>
-  <section id="home">
-    <nav id="series" class="series"></nav>
-    <div id="grid" class="grid"></div>
-    <p id="empty" class="empty" hidden>First stories coming soon.</p>
-  </section>
-  <article id="post" hidden></article>
+  <div id="home">
+    <section class="intro">
+      <p>Instagram montre les photos finies. Ici, tout le reste : ce que je voulais faire, ce que la photo est devenue, comment je l'ai retouchée, et ce que j'en ai appris.</p>
+    </section>
+
+    <section id="progression" class="block">
+      <h2>Progression</h2>
+      <div id="tiles" class="tiles"></div>
+      <figure class="chart-wrap">
+        <figcaption id="chart-title" class="chart-title">Note technique de chaque photo publiée, sur 10</figcaption>
+        <div id="chart" class="chart"></div>
+        <div id="tip" class="tip" hidden></div>
+        <p class="chart-note">Note mesurée par l'analyse hors ligne de FBS Studio : elle juge la technique (exposition, contraste, couleur, netteté, lignes, composition), pas l'émotion.</p>
+        <details class="table-view"><summary>Voir les valeurs</summary><div id="chart-table"></div></details>
+      </figure>
+      <div id="criteria" class="criteria"></div>
+    </section>
+
+    <section id="sorties" class="block">
+      <h2>Sorties</h2>
+      <div id="outings" class="outings"></div>
+    </section>
+
+    <section id="lecons" class="block">
+      <h2>Leçons</h2>
+      <ol id="lessons" class="lessons"></ol>
+    </section>
+
+    <p id="empty" class="empty" hidden>Première sortie bientôt.</p>
+  </div>
+
+  <article id="outing" hidden></article>
 </main>
 
 <footer class="foot">
