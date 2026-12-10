@@ -7,6 +7,7 @@
   const CRIT = { exposition: 'Exposition', contraste: 'Contraste', couleur: 'Couleur', nettete: 'Netteté', lignes: 'Lignes', composition: 'Composition' };
   const day = d => (d || '').slice(0, 10);
   const dateFr = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const src = p => p.image + (p.v ? '?v=' + p.v : '');
   const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 
   let posts = [];
@@ -125,7 +126,7 @@
     $('outings').innerHTML = outings.slice().reverse().map(o => {
       const lesson = o.shots.map(s => s.lesson).find(Boolean);
       return `<a class="out" href="#s=${encodeURIComponent(o.id)}">
-        <img src="${esc(o.shots[0].image)}" alt="" loading="lazy">
+        <img src="${esc(src(o.shots[0]))}" alt="" loading="lazy">
         <div class="out-body">
           <div class="out-date">Sortie n°${o.n} · ${esc(dateFr(o.date))}</div>
           <div class="out-title">${esc(o.title)}</div>
@@ -166,10 +167,10 @@
   function shot(p) {
     const series = p.series ? `${p.series}${p.number ? ' — #' + String(p.number).padStart(3, '0') : ''}` : '';
     const img = p.before
-      ? `<div class="compare"><img src="${esc(p.image)}" alt="Après retouche"><div class="before"><img src="${esc(p.before)}" alt="Avant retouche"></div>
+      ? `<div class="compare"><img src="${esc(src(p))}" alt="Après retouche"><div class="before"><img src="${esc(p.before)}" alt="Avant retouche"></div>
            <span class="handle"></span><span class="tag l">Avant</span><span class="tag r">Après</span>
            <input type="range" min="0" max="100" value="50" aria-label="Glisser pour comparer avant et après"></div>`
-      : `<div class="single"><img src="${esc(p.image)}" alt="${esc(p.title || '')}" loading="lazy"></div>`;
+      : `<div class="single"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"></div>`;
     const scores = p.scores ? Object.entries(CRIT).map(([c, l]) => `<div class="sc"><span>${l}</span><b>${fr(p.scores[c] ?? 0)}</b><span class="bar"><i style="width:${(p.scores[c] ?? 0) * 10}%"></i></span></div>`).join('') : '';
     const li = arr => (arr || []).map(x => `<li>${esc(x)}</li>`).join('');
     return `<section class="shot">
