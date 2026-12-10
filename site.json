@@ -1,5 +1,10 @@
 {
  "tagline": "Every frame has two sides:\nthe one you see, and the one I felt.",
  "about": "",
- "theme": "bordeaux"
+ "theme": "bordeaux",
+ "fonts": {
+  "title": "georgia",
+  "sub": "georgia",
+  "body": "georgia"
+ }
 }
