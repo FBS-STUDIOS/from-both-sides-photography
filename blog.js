@@ -4,11 +4,14 @@
 // ---------- Ouverture : le logo, un flash d'appareil photo, puis il s'envole à sa place ----------
 (function intro() {
   const sp = document.getElementById('splash'); if (!sp) return;
+  // couleurs de la dernière visite, pour que le fond soit juste dès la première image
+  try { const c = JSON.parse(localStorage.getItem('fbs-colors') || 'null'); if (c) { document.documentElement.style.setProperty('--ink', c[0]); document.documentElement.style.setProperty('--paper', c[1]); } } catch (e) { /* rien */ }
+  setTimeout(() => sp.classList.add('ready'), 1100); // au cas où le logo coloré tarde
   const logo = sp.querySelector('.splash-logo');
   const done = () => { sp.remove(); document.body.classList.remove('intro'); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => { sp.classList.add('gone'); setTimeout(done, 400); }, 900); return; }
   setTimeout(() => {
-    sp.classList.add('flash');
+    sp.classList.add('ready', 'flash');
     setTimeout(() => {
       const mark = document.querySelector('.masthead .logo');
       if (mark.src) logo.src = mark.src; // logo aux couleurs du blog, caché par l'éclair
@@ -50,6 +53,7 @@
   const pair = custom ? [custom[1], mix(custom[1], '#ffffff', 0.93)] : THEMES[site.theme];
   if (pair) {
     const [ink, paper] = pair, st = document.documentElement.style;
+    try { localStorage.setItem('fbs-colors', JSON.stringify(pair)); } catch (e) { /* navigation privée */ }
     st.setProperty('--ink', ink); st.setProperty('--paper', paper);
     st.setProperty('--line', mix(paper, ink, 0.13)); st.setProperty('--muted', mix(ink, paper, 0.42));
     document.querySelector('meta[name="theme-color"]').content = paper;
@@ -61,10 +65,14 @@
         const d = x.getImageData(0, 0, c.width, c.height), p = d.data, A = hex(ink), B = hex(paper);
         for (let i = 0; i < p.length; i += 4) { const t = (0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]) / 255; for (let k = 0; k < 3; k++) p[i + k] = A[k] + (B[k] - A[k]) * t; }
         x.putImageData(d, 0, 0); img.src = c.toDataURL('image/png');
+        if (img.classList.contains('splash-logo')) document.getElementById('splash')?.classList.add('ready');
       };
       img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
     };
-    document.querySelectorAll('img.logo').forEach(recolor);
+    document.querySelectorAll('img.logo, img.splash-logo').forEach(recolor);
+  } else {
+    try { localStorage.removeItem('fbs-colors'); } catch (e) { /* rien */ }
+    document.getElementById('splash')?.classList.add('ready'); // couleurs d'origine : le logo est déjà juste
   }
   // ---------- Statistiques (GoatCounter, sans cookies) ----------
   // Le code GoatCounter est choisi dans l'app (site.json). « ?nostats » : ce navigateur n'est plus compté.

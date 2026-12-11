@@ -157,3 +157,6 @@ body.intro .masthead .logo { visibility: hidden; }
   .v-prev, .v-next { top: auto; bottom: 8px; transform: none; }
   .st-text { font-size: 18px; }
 }
+
+/* le logo d'ouverture n'apparaît qu'une fois aux couleurs du blog */
+.splash:not(.ready) .splash-logo { visibility: hidden; animation: none; }
