@@ -131,6 +131,9 @@ function camFlash(target) {
   if (site.hero && site.hero.image) {
     document.querySelector('.masthead').style.setProperty('--hero', `url("${site.hero.image}?v=${site.hero.v || 0}")`);
     document.body.classList.add('has-hero');
+    const hi = new Image();
+    hi.onload = () => document.body.classList.toggle('hero-tall', hi.naturalHeight > hi.naturalWidth * 0.75);
+    hi.src = `${site.hero.image}?v=${site.hero.v || 0}`;
   }
   if (site.tagline) $('tagline').innerHTML = esc(site.tagline).replace(/\n/g, '<br>');
   if (site.about) { $('about').innerHTML = paras(site.about); $('about').hidden = false; }
@@ -175,7 +178,7 @@ function camFlash(target) {
   function renderHome() {
     $('empty').hidden = posts.length > 0 || texts.length > 0;
     $('words').hidden = $('menu-words').hidden = !texts.length || !on('words');
-    $('words-list').innerHTML = texts.map(t => {
+    $('words-list').innerHTML = texts.slice(0, wordsShown).map(t => {
       const first = t.body.split(/\n{2,}/)[0].trim(), more = t.body.length > first.length || first.length > 320;
       const shown = first.length > 320 ? first.slice(0, 300).replace(/\s+\S*$/, '') + '…' : first;
       return `<a class="word" href="#texte=${esc(t.id)}"><div class="w-date">${esc(day(t.date))}</div>${t.title ? `<div class="w-title">${esc(t.title)}</div>` : ''}<p>${esc(shown)}</p>${more ? '<span class="s-more">Read</span>' : ''}</a>`;
@@ -184,7 +187,10 @@ function camFlash(target) {
     $('series').hidden = !series.length || !on('series');
     $('journal').hidden = !posts.length || !on('journal');
     for (const id of ['journal', 'series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
-    $('series-list').innerHTML = series.map(s => {
+    $('series-list').classList.toggle('compact', series.length > 3); // beaucoup de séries : en grille
+    $('more-words').hidden = texts.length <= wordsShown;
+    $('more-series').hidden = series.length <= seriesShown;
+    $('series-list').innerHTML = series.slice(0, seriesShown).map(s => {
       const first = (s.story.split(/\n{2,}/)[0] || '').trim();
       return `<a class="serie" href="#serie=${s.id}">
         <div class="s-cover"><img src="${esc(src(s.cover))}" alt="" loading="lazy"></div>
@@ -196,8 +202,26 @@ function camFlash(target) {
         </div></a>`;
     }).join('');
     renderChapters();
-    $('wall').innerHTML = wallPosts.map((p, i) => `<button class="tile" data-i="${i}"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}>${p.title ? `<span>${esc(p.title)}</span>` : ''}</button>`).join('');
-    $('wall').querySelectorAll('.tile').forEach(t => t.onclick = () => openViewer(wallPosts, +t.dataset.i));
+    renderWall();
+  }
+  // ---------- Rangements : on n'affiche qu'une partie, le reste à la demande ----------
+  let wordsShown = 4, seriesShown = 6, wallShown = 12, wallFilter = '';
+  $('more-words').onclick = () => { wordsShown += 6; renderHome(); };
+  $('more-series').onclick = () => { seriesShown += 6; renderHome(); };
+  $('more-photos').onclick = () => { wallShown += 12; renderWall(); };
+  function renderWall() {
+    // filtres : toutes, chaque série, photos seules
+    const names = series.map(s => s.name), single = posts.some(p => !p.series);
+    $('wall-filter').hidden = !names.length;
+    $('wall-filter').innerHTML = names.length ? [['', 'All'], ...names.map(n => [n, n]), ...(single ? [['-', 'Single frames']] : [])]
+      .map(([k, l]) => `<button class="${k === wallFilter ? 'on' : ''}" data-k="${esc(k)}">${esc(l)}</button>`).join('') : '';
+    $('wall-filter').querySelectorAll('button').forEach(b => b.onclick = () => { wallFilter = b.dataset.k; wallShown = 12; renderWall(); });
+    const list = wallFilter === '' ? wallPosts : wallPosts.filter(p => wallFilter === '-' ? !p.series : p.series === wallFilter);
+    $('wall').innerHTML = list.slice(0, wallShown).map((p, i) => `<button class="tile" data-i="${i}"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}>${p.title ? `<span>${esc(p.title)}</span>` : ''}</button>`).join('');
+    $('wall').querySelectorAll('.tile').forEach(t => t.onclick = () => openViewer(list, +t.dataset.i));
+    const left = list.length - wallShown;
+    $('more-photos').hidden = left <= 0;
+    $('more-photos').textContent = `More photos (${left})`;
   }
 
   // ---------- Récits : les photos racontées par chapitres (un jour, ou une série ce jour-là) ----------
@@ -353,6 +377,29 @@ function camFlash(target) {
     }
   }
   renderHome();
+  // ---------- Barre compacte qui reste en haut, et retour en haut ----------
+  const qn = $('quicknav'), qnMenu = qn.querySelector('.qn-menu');
+  const syncQuick = () => {
+    qnMenu.innerHTML = '';
+    document.querySelectorAll('.masthead .menu a').forEach(a => { if (!a.hidden) qnMenu.appendChild(a.cloneNode(true)); });
+    qnMenu.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t && !t.hidden) camFlash(t); else camFlash();
+    }));
+  };
+  syncQuick();
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const past = scrollY > document.querySelector('.masthead').offsetHeight;
+      qn.classList.toggle('on', past); qn.setAttribute('aria-hidden', String(!past));
+      if (past) { const l = document.querySelector('.masthead .logo'); if (qn.querySelector('img').src !== l.src) qn.querySelector('img').src = l.src; }
+      $('totop').hidden = scrollY < innerHeight * 1.5;
+    });
+  }, { passive: true });
+  $('totop').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
   addEventListener('hashchange', () => { route(); if (/^#(serie|texte)=/.test(location.hash) || !location.hash) countView(); });
   route();
   countView();

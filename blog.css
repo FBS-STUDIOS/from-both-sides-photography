@@ -58,6 +58,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .has-hero .masthead { max-width: none; min-height: min(72vh, 680px); align-items: flex-start; align-content: flex-start; padding: 28px max(22px, calc(50vw - 568px)) 32px; margin-bottom: 34px;
   background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.08) 42%, rgba(0,0,0,.08) 70%, rgba(0,0,0,.4)), var(--hero) center / cover no-repeat; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.45); }
 .has-hero .masthead .by { color: rgba(255,255,255,.88); }
+/* grand écran + photo verticale : la photo entière à droite, son flou en fond */
+@media (min-width: 761px) {
+  .hero-tall .masthead { position: relative; overflow: hidden; isolation: isolate; min-height: min(78vh, 760px); background: #111; }
+  .hero-tall .masthead::before { content: ""; position: absolute; inset: -40px; z-index: -2; background: var(--hero) center / cover no-repeat; filter: blur(34px) brightness(.5) saturate(1.1); }
+  .hero-tall .masthead::after { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,.1) 55%, rgba(0,0,0,0)), var(--hero) right max(22px, calc(50vw - 568px)) center / auto 100% no-repeat; }
+}
 .has-hero .menu a:hover { border-color: #fff; }
 
 /* Ouverture : logo, flash, envol */
@@ -174,3 +181,30 @@ body.intro .masthead .logo { visibility: hidden; }
 @keyframes cfBottom { 0% { transform: translateY(101%); } 14%, 19% { transform: translateY(0); } 40%, 100% { transform: translateY(101%); } }
 .develop { animation: develop 1.3s ease-out; }
 @keyframes develop { 0%, 25% { filter: brightness(2.3) contrast(.55) saturate(0) blur(3px); transform: scale(1.02); } 70% { filter: brightness(1.1) contrast(.95) saturate(.85) blur(0); transform: none; } 100% { filter: none; transform: none; } }
+
+/* Rangements */
+.block { scroll-margin-top: 70px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 22px; }
+.filters button { background: none; border: 1px solid var(--line); color: var(--ink); padding: 6px 14px; border-radius: 99px; font: 13px var(--sans); }
+.filters button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.series-list.compact { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 28px 20px; }
+.series-list.compact .serie, .series-list.compact .serie:nth-child(even) { grid-template-columns: 1fr; gap: 12px; align-items: start; }
+.series-list.compact .serie:nth-child(even) .s-cover { order: 0; }
+.series-list.compact .s-cover { aspect-ratio: 4 / 5; }
+.series-list.compact .s-title { font-size: 26px; margin: 4px 0 8px; }
+.series-list.compact .s-text { font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.quicknav { position: fixed; top: 0; left: 0; right: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px max(16px, calc(50vw - 568px)); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); transform: translateY(-105%); transition: transform .3s ease; }
+.quicknav.on { transform: none; }
+.qn-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 400 15px var(--f-title); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.qn-logo { width: 30px; height: 30px; }
+.qn-menu { display: flex; gap: 16px; font-size: 14px; overflow-x: auto; scrollbar-width: none; }
+.qn-menu::-webkit-scrollbar { display: none; }
+.qn-menu a { text-decoration: none; white-space: nowrap; }
+.totop { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 15; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--ink); color: var(--paper); font-size: 20px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.totop[hidden] { display: none; }
+@media (max-width: 760px) {
+  .qn-brand span { display: none; }
+  .series-list.compact { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
+  .series-list.compact .s-title { font-size: 20px; }
+  .series-list.compact .s-text { display: none; }
+}

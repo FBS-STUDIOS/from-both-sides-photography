@@ -44,14 +44,18 @@
     <section id="series" class="block">
       <h2>Series</h2>
       <div id="series-list" class="series-list"></div>
+      <button id="more-series" class="more" hidden>More series</button>
     </section>
     <section id="words" class="block" hidden>
       <h2>Words</h2>
       <div id="words-list" class="words-list"></div>
+      <button id="more-words" class="more" hidden>More words</button>
     </section>
     <section id="photos" class="block">
       <h2>All photos</h2>
+      <div id="wall-filter" class="filters" hidden></div>
       <div id="wall" class="wall"></div>
+      <button id="more-photos" class="more" hidden>More photos</button>
     </section>
     <p id="empty" class="empty" hidden>The first series is on its way.</p>
   </div>
@@ -68,6 +72,11 @@
   <button class="v-next" aria-label="Next">›</button>
 </div>
 
+<div id="quicknav" class="quicknav" aria-hidden="true">
+  <a href="#" class="qn-brand"><img alt="" class="qn-logo"><span>From Both Sides</span></a>
+  <nav class="qn-menu"></nav>
+</div>
+<button id="totop" class="totop" aria-label="Back to top" hidden>↑</button>
 <footer class="foot">
   <span class="diag" aria-hidden="true"></span>
   <span class="foot-text">Because nothing reveals itself from only one side.</span>
