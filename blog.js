@@ -75,6 +75,7 @@ function camFlash(target) {
         for (let i = 0; i < p.length; i += 4) { const t = (0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]) / 255; for (let k = 0; k < 3; k++) p[i + k] = A[k] + (B[k] - A[k]) * t; }
         x.putImageData(d, 0, 0); img.src = c.toDataURL('image/png');
         if (img.classList.contains('splash-logo')) document.getElementById('splash')?.classList.add('ready');
+        else document.querySelectorAll('link[rel~="icon"]').forEach(l => (l.href = img.src)); // l'icône de l'onglet aussi
       };
       img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
     };
