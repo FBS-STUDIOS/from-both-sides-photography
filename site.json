@@ -9,5 +9,9 @@
  },
  "stats": {
   "goatcounter": "fbsstudio"
+ },
+ "hero": {
+  "image": "photos/hero.jpg",
+  "v": 1797021645029
  }
 }
