@@ -187,7 +187,7 @@ function camFlash(target) {
     $('series').hidden = !series.length || !on('series');
     $('journal').hidden = !posts.length || !on('journal');
     for (const id of ['journal', 'series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
-    $('series-list').classList.toggle('compact', series.length > 3); // beaucoup de séries : en grille
+    $('series-list').classList.add('compact'); // séries toujours en grille de vignettes
     $('more-words').hidden = texts.length <= wordsShown;
     $('more-series').hidden = series.length <= seriesShown;
     $('series-list').innerHTML = series.slice(0, seriesShown).map(s => {
