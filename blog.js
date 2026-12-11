@@ -1,6 +1,15 @@
 // From Both Sides Photography — photos et séries, sans notes.
 // posts.json : une entrée par photo (remplie par l'app FBS Studio)
 // series.json : le récit de chaque série { name, story, cover }
+function camFlash(target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let f = document.getElementById('camflash');
+  if (!f) { f = document.createElement('div'); f.id = 'camflash'; f.className = 'camflash'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); }
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  if (navigator.vibrate) navigator.vibrate(12);
+  if (target) { target.classList.remove('develop'); void target.offsetWidth; target.classList.add('develop'); setTimeout(() => target.classList.remove('develop'), 1400); }
+}
+
 // ---------- Ouverture : le logo, un flash d'appareil photo, puis il s'envole à sa place ----------
 (function intro() {
   const sp = document.getElementById('splash'); if (!sp) return;
@@ -101,6 +110,11 @@
       track({ path: 'partage', title, event: true });
     } catch (e) { /* partage annulé */ }
   }
+  // Onglets du menu : obturateur, flash, puis la partie choisie se « développe »
+  document.querySelectorAll('.menu a[href^="#"]').forEach(a => a.addEventListener('click', () => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t && !t.hidden) camFlash(t); else camFlash();
+  }));
   document.querySelector('.foot .share').onclick = e => share(e.currentTarget, 'From Both Sides Photography');
 
   const f = site.fonts || {};
