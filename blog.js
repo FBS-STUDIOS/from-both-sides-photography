@@ -101,7 +101,7 @@ function camFlash(target) {
   }
   const track = opts => gcReady && gcReady.then(g => { if (g && g.count) g.count(opts); });
   // une page = l'accueil, une série ou un texte (pas les ancres #photos, #series…)
-  const countView = () => track({ path: location.pathname + (/^#(serie|texte)=/.test(location.hash) ? location.hash : ''), title: document.title });
+  const countView = () => track({ path: location.pathname + (/^#((serie|texte)=|(journal|words|photos|whoami)$)/.test(location.hash) ? location.hash : ''), title: document.title });
   // Partage du lien : menu Partager du téléphone, sinon copie du lien ; chaque partage est compté
   async function share(btn, title) {
     const url = location.href.replace(/[?&]nostats\b/, ''), label = btn.textContent;
@@ -164,7 +164,7 @@ function camFlash(target) {
   else if (lo.photoOrder === 'series') wallPosts = [...series.flatMap(x => x.shots), ...posts.filter(p => !p.series)];
   const shown = {};
   (Array.isArray(lo.sections) ? lo.sections : []).forEach(x => { shown[x.id] = x.show !== false; });
-  const ALL = ['journal', 'series', 'words', 'photos'];
+  const ALL = ['journal', 'series', 'words', 'photos', 'whoami'];
   const chosen = (lo.sections || []).map(x => x.id);
   if (!chosen.includes('journal')) chosen.unshift('journal'); // les récits arrivent en tête par défaut
   const ids = [...chosen, ...ALL].filter((v, i, a) => ALL.includes(v) && a.indexOf(v) === i);
@@ -185,9 +185,9 @@ function camFlash(target) {
     }).join('');
     $('photos').hidden = !posts.length || !on('photos');
     $('series').hidden = !series.length || !on('series');
-    $('journal').hidden = !posts.length || !on('journal');
-    for (const id of ['journal', 'series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
-    $('series-list').classList.add('compact'); // séries toujours en grille de vignettes
+    $('journal').hidden = !chapters.length || !on('journal');
+    renderWhoami();
+    for (const id of ['journal', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
     $('more-words').hidden = texts.length <= wordsShown;
     $('more-series').hidden = series.length <= seriesShown;
     $('series-list').innerHTML = series.slice(0, seriesShown).map(s => {
@@ -203,6 +203,18 @@ function camFlash(target) {
     }).join('');
     renderChapters();
     renderWall();
+  }
+  // ---------- Who am I : des parties libres, texte et photo en alternance ----------
+  function renderWhoami() {
+    const W = (site.whoami && Array.isArray(site.whoami.sections) ? site.whoami.sections : []).filter(x => x.title || x.text || x.image);
+    $('whoami').hidden = $('menu-whoami').hidden = !W.length;
+    let flip = 0;
+    $('whoami-list').innerHTML = W.map(x => {
+      const p = x.image && posts.find(q => q.id === x.image);
+      const txt = `<div class="wa-text">${x.title ? `<h3>${esc(x.title)}</h3>` : ''}${x.text ? paras(x.text) : ''}</div>`;
+      if (!p) return `<div class="wa-sec solo">${txt}</div>`;
+      return `<div class="wa-sec${flip++ % 2 ? ' r' : ''}"><figure class="wa-img"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}></figure>${txt}</div>`;
+    }).join('');
   }
   // ---------- Rangements : on n'affiche qu'une partie, le reste à la demande ----------
   let wordsShown = 4, seriesShown = 6, wallShown = 12, wallFilter = '';
@@ -242,7 +254,7 @@ function camFlash(target) {
     return n > 1 ? `${month}, in ${WORDS[n] || n} frames` : `One frame from ${month}`;
   }
   const chapters = [];
-  for (const p of posts) {
+  for (const p of posts.filter(x => !x.series)) {
     const key = (p.series ? 's:' + p.series : 'd') + ':' + (p.date || '').slice(0, 10);
     let ch = chapters[chapters.length - 1];
     if (!ch || ch.key !== key) chapters.push(ch = { key, posts: [] });
@@ -294,7 +306,7 @@ function camFlash(target) {
     if (i < 0) { location.hash = ''; return; }
     const s = series[i], prev = series[i - 1], next = series[i + 1];
     $('story').innerHTML = `
-      <a class="back" href="#series">← All series</a>
+      <a class="back" href="#">← All series</a>
       <header class="st-head">
         <div class="s-count">${s.shots.length} photo${s.shots.length > 1 ? 's' : ''}</div>
         <h1>${esc(s.name)}</h1>
@@ -365,17 +377,29 @@ function camFlash(target) {
   });
 
   // ---------- Navigation ----------
+  // L'accueil montre l'accroche et les séries ; chaque onglet ouvre sa propre page
+  const PAGES = { journal: 'Stories', words: 'Words', photos: 'Photos', whoami: 'Who am I' };
+  let firstRoute = true;
   function route() {
     const m = location.hash.match(/^#(serie|texte)=(.+)$/);
     if (!viewer.hidden) closeViewer();
     $('home').hidden = !!m; $('story').hidden = !m;
     if (m) { (m[1] === 'serie' ? renderStory : renderText)(decodeURIComponent(m[2])); window.scrollTo(0, 0); }
     else {
-      document.title = 'From Both Sides Photography';
-      const t = location.hash && document.querySelector(location.hash.replace(/[^#\w-]/g, ''));
-      if (t) t.scrollIntoView();
+      const page = location.hash.slice(1);
+      const cur = PAGES[page] && !$(page).hidden ? page : '';
+      // sans série, l'accueil raconte les dernières photos
+      const homeShows = series.length && on('series') ? ['series'] : ['journal'];
+      [...$('home').children].forEach(el => el.classList.toggle('off', cur ? el.id !== cur : !(['tagline', 'about', 'empty'].includes(el.id) || homeShows.includes(el.id))));
+      $('home').classList.toggle('paged', !!cur);
+      document.querySelectorAll('.masthead .menu a, .qn-menu a').forEach(a => a.classList.toggle('here', !!cur && a.getAttribute('href') === '#' + cur));
+      document.title = cur ? `${PAGES[cur]} · From Both Sides Photography` : 'From Both Sides Photography';
+      if (cur) { const t = $(cur); if (firstRoute) setTimeout(() => t.scrollIntoView(), 0); else t.scrollIntoView(); }
+      else if (!firstRoute) window.scrollTo(0, 0);
     }
+    firstRoute = false;
   }
+  document.querySelector('.masthead .brand').addEventListener('click', () => camFlash($('home')));
   renderHome();
   // ---------- Barre compacte qui reste en haut, et retour en haut ----------
   const qn = $('quicknav'), qnMenu = qn.querySelector('.qn-menu');
@@ -400,7 +424,7 @@ function camFlash(target) {
     });
   }, { passive: true });
   $('totop').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
-  addEventListener('hashchange', () => { route(); if (/^#(serie|texte)=/.test(location.hash) || !location.hash) countView(); });
+  addEventListener('hashchange', () => { route(); countView(); });
   route();
   countView();
 })();
