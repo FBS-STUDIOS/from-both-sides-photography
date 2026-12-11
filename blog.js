@@ -1,6 +1,25 @@
 // From Both Sides Photography — photos et séries, sans notes.
 // posts.json : une entrée par photo (remplie par l'app FBS Studio)
 // series.json : le récit de chaque série { name, story, cover }
+// ---------- Ouverture : le logo, un flash d'appareil photo, puis il s'envole à sa place ----------
+(function intro() {
+  const sp = document.getElementById('splash'); if (!sp) return;
+  const logo = sp.querySelector('.splash-logo');
+  const done = () => { sp.remove(); document.body.classList.remove('intro'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(() => { sp.classList.add('gone'); setTimeout(done, 400); }, 900); return; }
+  setTimeout(() => {
+    sp.classList.add('flash');
+    setTimeout(() => {
+      const mark = document.querySelector('.masthead .logo');
+      if (mark.src) logo.src = mark.src; // logo aux couleurs du blog, caché par l'éclair
+      const a = logo.getBoundingClientRect(), b = mark.getBoundingClientRect();
+      logo.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.width / a.width})`;
+      sp.classList.add('fly');
+      setTimeout(done, 850);
+    }, 220);
+  }, 1500);
+})();
+
 (async function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -85,7 +104,11 @@
     }
     document.documentElement.style.setProperty('--f-' + role, font.join(', '));
   }
-  if (site.hero && site.hero.image) { $('hero-img').src = site.hero.image + '?v=' + (site.hero.v || 0); $('hero').hidden = false; }
+  // photo d'en-tête : en fond, derrière le logo et le titre
+  if (site.hero && site.hero.image) {
+    document.querySelector('.masthead').style.setProperty('--hero', `url("${site.hero.image}?v=${site.hero.v || 0}")`);
+    document.body.classList.add('has-hero');
+  }
   if (site.tagline) $('tagline').innerHTML = esc(site.tagline).replace(/\n/g, '<br>');
   if (site.about) { $('about').innerHTML = paras(site.about); $('about').hidden = false; }
   const texts = (Array.isArray(site.texts) ? site.texts : []).filter(t => t && t.body).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
