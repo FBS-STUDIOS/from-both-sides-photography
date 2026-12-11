@@ -48,5 +48,24 @@
    "2026-12-10-2pe2o",
    "2026-12-10-2qy9r"
   ]
+ },
+ "whoami": {
+  "sections": [
+   {
+    "title": "Hi, Just call me K !",
+    "text": "I'm the guy who stops in the middle of the sidewalk for no reason. There is one, actually: the light just did something.",
+    "image": ""
+   },
+   {
+    "title": "Why “Both Sides”",
+    "text": "Every photo has two sides: the one you see, and the one I felt (cold feet, a song in my head, 300 deleted shots). I try to show you both.",
+    "image": ""
+   },
+   {
+    "title": "Also",
+    "text": "I never shoot without music, and I read every release note. I even built my own app to publish these photos. It took three weekends, when one tool would have done.\nSay hi on Instagram: @fbsk1.visuals.",
+    "image": ""
+   }
+  ]
  }
 }
