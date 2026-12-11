@@ -54,6 +54,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .s-text { font: 18px/1.6 var(--f-body); margin: 0 0 14px; }
 .s-more { font-size: 14px; border-bottom: 1px solid var(--ink); }
 
+/* Photo d'en-tête */
+.hero { margin: 0 0 30px; }
+.hero img { width: 100%; height: min(64vh, 640px); object-fit: cover; }
+
 /* Récits : des chapitres, une photo d'ouverture puis le reste en rythme */
 .chapter { max-width: 980px; }
 .ch-head { margin-bottom: 22px; }

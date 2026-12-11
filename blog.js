@@ -85,6 +85,7 @@
     }
     document.documentElement.style.setProperty('--f-' + role, font.join(', '));
   }
+  if (site.hero && site.hero.image) { $('hero-img').src = site.hero.image + '?v=' + (site.hero.v || 0); $('hero').hidden = false; }
   if (site.tagline) $('tagline').innerHTML = esc(site.tagline).replace(/\n/g, '<br>');
   if (site.about) { $('about').innerHTML = paras(site.about); $('about').hidden = false; }
   const texts = (Array.isArray(site.texts) ? site.texts : []).filter(t => t && t.body).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -108,6 +109,9 @@
   series.sort((a, b) => rank(a.name) - rank(b.name)); // tri stable : les séries non classées gardent l'ordre récent
   let wallPosts = posts;
   if (lo.photoOrder === 'oldest') wallPosts = posts.slice().reverse();
+  // ordre choisi à la main dans l'app ; les photos plus récentes que ce choix restent en tête
+  const handRank = id => (Array.isArray(lo.photoIds) ? lo.photoIds.indexOf(id) : -1);
+  if (lo.photoOrder === 'custom') wallPosts = posts.slice().sort((a, b) => handRank(a.id) - handRank(b.id));
   else if (lo.photoOrder === 'series') wallPosts = [...series.flatMap(x => x.shots), ...posts.filter(p => !p.series)];
   const shown = {};
   (Array.isArray(lo.sections) ? lo.sections : []).forEach(x => { shown[x.id] = x.show !== false; });
@@ -175,7 +179,7 @@
     ch.posts.push(p);
   }
   // dans un chapitre, on raconte dans l'ordre : numéro, puis heure de prise de vue, puis publication
-  for (const ch of chapters) ch.posts.sort((a, b) => (+a.number || 0) - (+b.number || 0) || (a.taken || a.date || '').localeCompare(b.taken || b.date || ''));
+  for (const ch of chapters) ch.posts.sort((a, b) => (lo.photoOrder === 'custom' ? handRank(a.id) - handRank(b.id) : 0) || (+a.number || 0) - (+b.number || 0) || (a.taken || a.date || '').localeCompare(b.taken || b.date || ''));
   const portrait = p => p.width && p.height && p.height > p.width;
   function frameHtml(p, cls, i) {
     const meta = [p.place, p.camera].filter(Boolean).join(' · ');
