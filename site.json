@@ -1,11 +1,11 @@
 {
  "tagline": "Every frame has two sides:\nthe one you see, and the one I felt.",
  "about": "",
- "theme": "bordeaux",
+ "theme": "ocean",
  "fonts": {
-  "title": "georgia",
-  "sub": "georgia",
-  "body": "georgia"
+  "title": "dmserif",
+  "sub": "montserrat",
+  "body": "inter"
  },
  "stats": {
   "goatcounter": "fbsstudio"
