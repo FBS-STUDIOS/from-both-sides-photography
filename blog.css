@@ -54,6 +54,31 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .s-text { font: 18px/1.6 var(--f-body); margin: 0 0 14px; }
 .s-more { font-size: 14px; border-bottom: 1px solid var(--ink); }
 
+/* Récits : des chapitres, une photo d'ouverture puis le reste en rythme */
+.chapter { max-width: 980px; }
+.ch-head { margin-bottom: 22px; }
+.ch-title { font: 400 clamp(28px, 4.4vw, 46px)/1.08 var(--f-title); margin: 8px 0 10px; }
+.ch-intro { font: 19px/1.65 var(--f-body); max-width: 36em; margin: 0; }
+.cf { margin: 0 0 40px; }
+.cf button { padding: 0; border: 0; background: none; display: block; width: 100%; cursor: zoom-in; }
+.cf img { width: auto; max-width: 100%; height: auto; max-height: 86vh; }
+.pair .cf img { width: 100%; max-height: none; }
+.cf figcaption { max-width: 34em; margin-top: 12px; }
+.cf h3 { font: italic 400 20px var(--f-sub); margin: 0 0 4px; }
+.cf p { margin: 0; font: 18px/1.65 var(--f-body); white-space: pre-line; }
+.cf .cam { font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 0.04em; }
+.cf.side { display: grid; grid-template-columns: 1.7fr 1fr; gap: 28px; align-items: end; }
+.cf.side figcaption { margin: 0 0 6px; }
+.cf.side.r { grid-template-columns: 1fr 1.7fr; }
+.cf.side.r button { order: 2; }
+.cf.side.r figcaption { text-align: right; justify-self: end; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+.pair .cf { margin: 0; }
+.ch-link { display: inline-block; margin-top: -10px; }
+.ch-sep { display: block; width: 22px; height: 22px; margin: 64px 0; background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
+.more { margin-top: 36px; background: none; border: 1px solid var(--ink); color: var(--ink); padding: 10px 20px; font: 14px var(--sans); }
+.v-text { display: block; margin-top: 6px; font: 15px/1.5 var(--f-body); color: #d9d3c8; font-style: normal; }
+
 /* Mur de photos : formats d'origine, pas de carrés */
 .wall { columns: 3 300px; column-gap: 14px; }
 .tile { break-inside: avoid; margin: 0 0 14px; display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: zoom-in; }
@@ -97,6 +122,12 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 22px; min-height: 50vh; }
 .diag { width: 22px; height: 22px; background: linear-gradient(135deg, var(--ink) 0 50%, transparent 50%); }
 
 @media (max-width: 760px) {
+  .cf.side, .cf.side.r { grid-template-columns: 1fr; gap: 0; }
+  .cf.side.r button { order: 0; }
+  .cf.side figcaption { margin-top: 12px; }
+  .cf.side.r figcaption { text-align: left; justify-self: start; }
+  .pair { gap: 8px; }
+  .ch-sep { margin: 44px 0; }
   .serie, .serie:nth-child(even) { grid-template-columns: 1fr; gap: 16px; }
   .serie:nth-child(even) .s-cover { order: 0; }
   .wall { columns: 2 140px; column-gap: 10px; }

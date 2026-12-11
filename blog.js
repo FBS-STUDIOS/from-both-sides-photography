@@ -111,7 +111,10 @@
   else if (lo.photoOrder === 'series') wallPosts = [...series.flatMap(x => x.shots), ...posts.filter(p => !p.series)];
   const shown = {};
   (Array.isArray(lo.sections) ? lo.sections : []).forEach(x => { shown[x.id] = x.show !== false; });
-  const ids = [...(lo.sections || []).map(x => x.id), 'series', 'words', 'photos'].filter((v, i, a) => ['series', 'words', 'photos'].includes(v) && a.indexOf(v) === i);
+  const ALL = ['journal', 'series', 'words', 'photos'];
+  const chosen = (lo.sections || []).map(x => x.id);
+  if (!chosen.includes('journal')) chosen.unshift('journal'); // les récits arrivent en tête par défaut
+  const ids = [...chosen, ...ALL].filter((v, i, a) => ALL.includes(v) && a.indexOf(v) === i);
   for (const id of ids) {
     $('home').insertBefore($(id), $('empty'));
     const link = document.querySelector(`.menu a[href="#${id}"]`); if (link) link.parentNode.insertBefore(link, document.querySelector('.menu a[href^="https"]'));
@@ -129,7 +132,8 @@
     }).join('');
     $('photos').hidden = !posts.length || !on('photos');
     $('series').hidden = !series.length || !on('series');
-    for (const id of ['series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
+    $('journal').hidden = !posts.length || !on('journal');
+    for (const id of ['journal', 'series', 'photos']) { const l = document.querySelector(`.menu a[href="#${id}"]`); if (l) l.hidden = $(id).hidden; }
     $('series-list').innerHTML = series.map(s => {
       const first = (s.story.split(/\n{2,}/)[0] || '').trim();
       return `<a class="serie" href="#serie=${s.id}">
@@ -141,9 +145,74 @@
           <span class="s-more">See the series</span>
         </div></a>`;
     }).join('');
+    renderChapters();
     $('wall').innerHTML = wallPosts.map((p, i) => `<button class="tile" data-i="${i}"><img src="${esc(src(p))}" alt="${esc(p.title || '')}" loading="lazy"${dims(p)}>${p.title ? `<span>${esc(p.title)}</span>` : ''}</button>`).join('');
     $('wall').querySelectorAll('.tile').forEach(t => t.onclick = () => openViewer(wallPosts, +t.dataset.i));
   }
+
+  // ---------- Récits : les photos racontées par chapitres (un jour, ou une série ce jour-là) ----------
+  const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const takenOf = p => (p.taken ? new Date(p.taken) : null);
+  const PART = h => (h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 22 ? 'evening' : 'night');
+  function chapterTitle(ch) {
+    const p = ch.posts[0], n = ch.posts.length;
+    if (p.series) return p.series;
+    const t = ch.posts.find(x => x.title);
+    if (n === 1 && t) return t.title;
+    const places = [...new Set(ch.posts.map(x => x.place).filter(Boolean))];
+    const tk = takenOf(p);
+    const when = tk ? `A ${tk.toLocaleDateString('en-GB', { weekday: 'long' })} ${PART(tk.getHours())}` : '';
+    if (places.length === 1) return when ? `${when} in ${places[0]}` : places[0];
+    if (when) return when;
+    const month = new Date(p.date).toLocaleDateString('en-GB', { month: 'long' });
+    return n > 1 ? `${month}, in ${WORDS[n] || n} frames` : `One frame from ${month}`;
+  }
+  const chapters = [];
+  for (const p of posts) {
+    const key = (p.series ? 's:' + p.series : 'd') + ':' + (p.date || '').slice(0, 10);
+    let ch = chapters[chapters.length - 1];
+    if (!ch || ch.key !== key) chapters.push(ch = { key, posts: [] });
+    ch.posts.push(p);
+  }
+  // dans un chapitre, on raconte dans l'ordre : numéro, puis heure de prise de vue, puis publication
+  for (const ch of chapters) ch.posts.sort((a, b) => (+a.number || 0) - (+b.number || 0) || (a.taken || a.date || '').localeCompare(b.taken || b.date || ''));
+  const portrait = p => p.width && p.height && p.height > p.width;
+  function frameHtml(p, cls, i) {
+    const meta = [p.place, p.camera].filter(Boolean).join(' · ');
+    const cap = p.title || p.text || meta ? `<figcaption>${p.title ? `<h3>${esc(p.title)}</h3>` : ''}${p.text ? `<p>${esc(p.text)}</p>` : ''}${meta ? `<div class="cam">${esc(meta)}</div>` : ''}</figcaption>` : '';
+    return `<figure class="cf ${cls}"><button data-i="${i}" aria-label="View full screen"><img src="${esc(src(p))}" alt="${esc(p.title || p.text || '')}" loading="lazy"${dims(p)}></button>${cap}</figure>`;
+  }
+  let chShown = 3;
+  function renderChapters() {
+    const flat = chapters.flatMap(c => c.posts);
+    $('chapters').innerHTML = chapters.slice(0, chShown).map(ch => {
+      const ps = ch.posts, first = ps[0], s = first.series && series.find(x => x.name === first.series);
+      const places = [...new Set(ps.map(x => x.place).filter(Boolean))].join(', ');
+      const intro = s && s.story ? (s.story.split(/\n{2,}/)[0] || '').trim() : '';
+      let html = '', k = 0, side = 0;
+      while (k < ps.length) {
+        const p = ps[k], i = flat.indexOf(p);
+        if (k === 0) { html += frameHtml(p, 'lead', i); k++; continue; }
+        const q = ps[k + 1];
+        if (q && portrait(p) && portrait(q) && !p.text && !q.text) { // deux portraits : côte à côte, comme une double page
+          html += `<div class="pair">${frameHtml(p, '', i)}${frameHtml(q, '', flat.indexOf(q))}</div>`; k += 2; continue;
+        }
+        html += frameHtml(p, 'side ' + (side++ % 2 ? 'r' : 'l'), i); k++;
+      }
+      return `<article class="chapter">
+        <header class="ch-head">
+          <div class="s-count">${esc(day(first.date))}${places && !chapterTitle(ch).includes(places) ? ' · ' + esc(places) : ''} · ${ps.length} frame${ps.length > 1 ? 's' : ''}</div>
+          <h3 class="ch-title">${esc(chapterTitle(ch))}</h3>
+          ${intro ? `<p class="ch-intro">${esc(intro.length > 280 ? intro.slice(0, 270).replace(/\s+\S*$/, '') + '…' : intro)}</p>` : ''}
+        </header>
+        ${html}
+        ${s ? `<a class="s-more ch-link" href="#serie=${s.id}">The whole series: ${esc(s.name)} →</a>` : ''}
+      </article>`;
+    }).join('<span class="ch-sep" aria-hidden="true"></span>');
+    $('chapters').querySelectorAll('.cf button').forEach(b => b.onclick = () => openViewer(flat, +b.dataset.i));
+    $('more-stories').hidden = chShown >= chapters.length;
+  }
+  $('more-stories').onclick = () => { chShown += 3; renderChapters(); };
 
   // ---------- Une série : le récit, puis les photos une à une ----------
   function renderStory(id) {
@@ -192,7 +261,7 @@
   function show() {
     const p = list[at];
     $('v-img').src = src(p); $('v-img').alt = p.title || '';
-    $('v-cap').textContent = [p.title, p.series && !location.hash.startsWith('#serie=') ? p.series : '', p.place].filter(Boolean).join(' · ');
+    $('v-cap').innerHTML = esc([p.title, p.series && !location.hash.startsWith('#serie=') ? p.series : '', p.place].filter(Boolean).join(' · ')) + (p.text ? `<span class="v-text">${esc(p.text)}</span>` : '');
     viewer.querySelector('.v-prev').hidden = at === 0;
     viewer.querySelector('.v-next').hidden = at === list.length - 1;
   }
