@@ -13,5 +13,40 @@
  "hero": {
   "image": "photos/hero.jpg",
   "v": 1797021645029
+ },
+ "layout": {
+  "sections": [
+   {
+    "id": "journal",
+    "show": true
+   },
+   {
+    "id": "series",
+    "show": true
+   },
+   {
+    "id": "words",
+    "show": true
+   },
+   {
+    "id": "photos",
+    "show": true
+   },
+   {
+    "id": "whoami",
+    "show": true
+   }
+  ],
+  "seriesOrder": [
+   "Nature Series"
+  ],
+  "photoOrder": "custom",
+  "photoIds": [
+   "2026-12-10-igttw",
+   "2026-12-10-qe4vm",
+   "2026-12-10-4x8m2",
+   "2026-12-10-2pe2o",
+   "2026-12-10-2qy9r"
+  ]
  }
 }
